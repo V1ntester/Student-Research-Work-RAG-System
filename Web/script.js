@@ -35,9 +35,11 @@
   let isOpen = false;
 
   function getFocusable(element) {
-    return element.querySelectorAll(
+    return Array.from(element.querySelectorAll(
       'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
+    )).filter(function(candidate) {
+      return candidate.getClientRects().length > 0;
+    });
   }
 
   // Focus trapping for accessibility

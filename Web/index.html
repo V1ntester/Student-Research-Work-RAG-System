@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>BRAND — Chat Assistant</title>
+  <title>Сводика</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,7 +25,10 @@
         <path d="M1 2h12M1 7h12M1 12h12"/>
       </svg>
     </button>
-    <span class="brand brand--topbar">BRAND</span>
+    <span class="brand brand--topbar">
+      <img class="brand__mark" src="svodika.svg" alt="">
+      <span class="brand__name">Свод<span class="brand__accent">ика</span></span>
+    </span>
     <button class="icon-btn" type="button" data-action="new-chat" aria-label="Новый чат">
       <svg class="icon icon--14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M7 1v12M1 7h12"/>
@@ -41,7 +44,10 @@
 
   <!-- Боковая панель: постоянная на desktop, выдвижная на mobile -->
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
-    <span class="brand brand--sidebar">BRAND</span>
+    <span class="brand brand--sidebar">
+      <img class="brand__mark" src="svodika.svg" alt="">
+      <span class="brand__name">Свод<span class="brand__accent">ика</span></span>
+    </span>
 
     <div class="sidebar__actions">
       <div class="switcher" role="group" aria-label="Режим работы">
@@ -52,7 +58,7 @@
     </div>
 
     <nav class="chats" aria-labelledby="chatsTitle">
-      <h2 class="chats__title" id="chatsTitle">Доступные чаты</h2>
+      <h2 class="chats__title" id="chatsTitle">Недавние чаты</h2>
       <!-- Пункты списка формирует script.js -->
       <ul class="chats__list" id="chatsList"></ul>
     </nav>
