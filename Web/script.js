@@ -23,6 +23,7 @@
   const chatsList = document.getElementById('chatsList');
   const conversation = document.getElementById('conversation');
   const composer = document.getElementById('composer');
+  const contextFields = Array.from(document.querySelectorAll('.selector__field'));
   const questionInput = document.getElementById('questionInput');
   const sendBtn = document.getElementById('sendBtn');
   const composerHint = document.getElementById('composerHint');
@@ -226,6 +227,7 @@
     'Это демонстрационная версия интерфейса. База знаний не подключена: ответы имитируются, сведения в них вымышлены.',
     '',
     'Задайте любой вопрос — придёт обычный демо-ответ. Переключатель «Спросить / Продавать» выбирает базу знаний, из которой «отвечает» система; режим запоминается в момент отправки.',
+    'Перед первым вопросом можно выбрать тип объекта, этап сделки и тему. Выбранные параметры будут видны под текстом вопроса.',
     '',
     'Кодовые слова (в любом месте вопроса) включают другие исходы:',
     '• «частично» — частичный ответ;',
@@ -253,10 +255,10 @@
         { role: 'assistant', outcome: 'guide', text: GUIDE_TEXT }
       ]
     },
-    { id: 'chat-1', title: 'Чат 1', pending: false, messages: [] },
-    { id: 'chat-2', title: 'Чат 2', pending: false, messages: [] },
-    { id: 'chat-3', title: 'Чат 3', pending: false, messages: [] },
-    { id: 'chat-4', title: 'Чат 4', pending: false, messages: [] }
+    { id: 'chat-1', title: 'Подбор квартиры', pending: false, messages: [] },
+    { id: 'chat-2', title: 'Условия ипотеки', pending: false, messages: [] },
+    { id: 'chat-3', title: 'Бронирование объекта', pending: false, messages: [] },
+    { id: 'chat-4', title: 'Документы к сделке', pending: false, messages: [] }
   ];
   let chatCounter = 4;
   let activeChatId = 'chat-1';
@@ -270,7 +272,12 @@
     return getChat(activeChatId);
   }
 
+  function clearQuestionContext() {
+    contextFields.forEach(function(field) { field.value = ''; });
+  }
+
   function selectChat(id) {
+    if (activeChatId !== id) clearQuestionContext();
     activeChatId = id;
     hideInputError();
     render();
@@ -372,8 +379,16 @@
     }
 
     hideInputError();
-    questionInput.value = '';
-    sendQuestion(chat, question, currentMode, false);
+    const context = contextFields.filter(function(field) {
+      return field.value !== '';
+    }).map(function(field) {
+      return field.getAttribute('aria-label') + ': ' + field.value;
+    });
+    const questionWithContext = context.length
+      ? question + '\n\nКонтекст: ' + context.join(' · ')
+      : question;
+    composer.reset();
+    sendQuestion(chat, questionWithContext, currentMode, false);
   });
 
   questionInput.addEventListener('input', hideInputError);
@@ -668,6 +683,7 @@
       // Ближайший обычный чат: следующий, иначе предыдущий; если обычных нет — новый пустой
       const next = chats.slice(index).find(isRegular) || chats.slice(0, index).reverse().find(isRegular);
       activeChatId = next ? next.id : addEmptyChat().id;
+      clearQuestionContext();
     } else if (!chats.some(isRegular)) {
       addEmptyChat();
     }

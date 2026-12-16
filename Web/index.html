@@ -14,7 +14,7 @@
   <!--
     Предварительный интерфейс по макету (Web/figma-nodes.json, view.fig).
     Демо-режим: ответы имитирует заглушка API в script.js, база знаний не подключена.
-    Выбор параметров — визуальная заглушка. Чаты живут только в памяти вкладки.
+    Параметры добавляют контекст к первому вопросу. Чаты живут только в памяти вкладки.
     Состояния экрана: data-state="empty" (стартовый) и "chat" (переписка).
   -->
 
@@ -88,25 +88,46 @@
       <section class="welcome" aria-labelledby="welcomeTitle">
         <h1 class="welcome__title" id="welcomeTitle">С чего начнем работу?</h1>
 
-        <div class="selectors" role="group" aria-label="Параметры вопроса">
-          <button class="selector selector--tall" type="button" aria-haspopup="listbox" aria-expanded="false">
-            <span class="selector__text is-placeholder">Выбор параметра</span>
+        <div class="selectors" role="group" aria-label="Контекст вопроса, необязательно">
+          <div class="selector selector--tall">
+            <select class="selector__field" form="composer" aria-label="Тип объекта" autocomplete="off">
+              <option value="" selected>Тип объекта</option>
+              <option>Квартира</option>
+              <option>Апартаменты</option>
+              <option>Дом</option>
+              <option>Коммерческое помещение</option>
+            </select>
             <svg class="icon icon--16 selector__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 6l4 4 4-4"/>
             </svg>
-          </button>
-          <button class="selector selector--tall" type="button" aria-haspopup="listbox" aria-expanded="false">
-            <span class="selector__text">Lorem ipsum</span>
+          </div>
+          <div class="selector selector--tall">
+            <select class="selector__field" form="composer" aria-label="Этап сделки" autocomplete="off">
+              <option value="" selected>Этап сделки</option>
+              <option>Первичный контакт</option>
+              <option>Подбор объекта</option>
+              <option>Показ</option>
+              <option>Бронирование</option>
+              <option>Оформление сделки</option>
+            </select>
             <svg class="icon icon--16 selector__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 6l4 4 4-4"/>
             </svg>
-          </button>
-          <button class="selector selector--wide" type="button" aria-haspopup="listbox" aria-expanded="false">
-            <span class="selector__text is-placeholder">Выбор параметра</span>
+          </div>
+          <div class="selector selector--wide">
+            <select class="selector__field" form="composer" aria-label="Тема вопроса" autocomplete="off">
+              <option value="" selected>Тема вопроса</option>
+              <option>Характеристики объекта</option>
+              <option>Оплата и ипотека</option>
+              <option>Документы и договор</option>
+              <option>Работа с возражениями</option>
+              <option>Внутренние процедуры</option>
+              <option>Обучение менеджеров</option>
+            </select>
             <svg class="icon icon--16 selector__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 6l4 4 4-4"/>
             </svg>
-          </button>
+          </div>
         </div>
       </section>
 

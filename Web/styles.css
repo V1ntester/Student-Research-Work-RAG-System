@@ -58,7 +58,7 @@
   --fs-switcher: calc(15 * var(--u));
   --fw-switcher: 400;
   --fs-selector: calc(14 * var(--u));
-  --fs-input: calc(15 * var(--u));
+  --fs-input: calc(14 * var(--u));
   --fs-message: max(13px, calc(14 * var(--u)));
   --fs-small: max(11px, calc(12 * var(--u)));
 
@@ -99,7 +99,7 @@
     --u: 1px;
     --fs-title: 32px;
     --fs-selector: 15px;
-    --fs-input: 16px;
+    --fs-input: 15px;
     --fs-message: 15px;
     /* Широкие экраны (16:9 и шире): колонка сохраняет пропорцию макета 1440×1024 —
        590 из 1155 px основной части (51,1%). Не уже 590 px, не шире 800 px,
@@ -687,7 +687,7 @@ body.sidebar-open {
 }
 
 /* ==========================================================================
-   Selectors (заглушки выбора параметров)
+   Селекторы контекста вопроса
    ========================================================================== */
 .selectors {
   display: grid;
@@ -696,46 +696,60 @@ body.sidebar-open {
 }
 
 .selector {
-  display: flex;
-  gap: var(--space-12);
-  padding: var(--space-12);
+  --selector-height: var(--control-height);
+  position: relative;
+  min-width: 0;
+  height: var(--selector-height);
   border-radius: var(--radius-control);
   box-shadow: inset 0 0 0 1px var(--color-surface-border);
   background: var(--color-surface);
-  font-size: var(--fs-selector);
-  color: var(--color-text);
-  text-align: left;
 }
 
 .selector--tall {
-  align-items: flex-end;
-  height: var(--selector-tall-height);
-}
-
-.selector--tall .selector__text {
-  align-self: flex-start;
+  --selector-height: var(--selector-tall-height);
 }
 
 .selector--wide {
   grid-column: 1 / -1;
-  align-items: center;
-  height: var(--control-height);
 }
 
-.selector__text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+.selector__field {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-12) calc(38 * var(--u))
+    calc(var(--selector-height) - var(--space-12) - 1lh) var(--space-12);
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-selector);
+  color: var(--color-text);
+  text-align: left;
   text-overflow: ellipsis;
+  cursor: pointer;
 }
 
-.selector--wide .selector__text {
-  white-space: nowrap;
+.selector__field:has(option[value=""]:checked) {
+  color: #737373;
 }
 
-.selector__text.is-placeholder,
+.selector__field option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.selector__field option[value=""] {
+  color: #737373;
+}
+
 .selector__chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-12);
+  transform: translateY(-50%);
   color: var(--color-muted);
+  pointer-events: none;
 }
 
 /* ==========================================================================
