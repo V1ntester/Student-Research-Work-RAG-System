@@ -1,6 +1,6 @@
 /* ==========================================================================
    Design Tokens
-   Значения сняты с макета (view.fig / figma-nodes.json):
+   Размеры и палитра основаны на макете (view.fig / figma-nodes.json):
    mobile — фреймы 430×932 «iPhone 14 & 15 Pro Max - 4/6»,
    desktop — фреймы 1440×1024 «Desktop - 1/2».
    ========================================================================== */
@@ -12,6 +12,7 @@
   --color-muted: #9CA3AF;
   --color-page: #F5F6F8;
   --color-surface: #FFFFFF;
+  --color-surface-border: #DCE1E7;
   --color-title: #000000;
   --color-danger: #B42318;
 
@@ -24,9 +25,10 @@
   --u: 1px;
 
   /* Радиусы */
-  --radius-switcher-item: calc(6 * var(--u));
-  --radius-field: calc(8 * var(--u));
-  --radius-control: calc(16 * var(--u));
+  --radius-nested: calc(6 * var(--u));
+  --radius-control: calc(10 * var(--u));
+  --radius-surface: calc(14 * var(--u));
+  --radius-dialog: calc(18 * var(--u));
 
   /* Размеры */
   --control-height: calc(50 * var(--u));
@@ -56,8 +58,7 @@
   --fs-switcher: calc(15 * var(--u));
   --fw-switcher: 400;
   --fs-selector: calc(14 * var(--u));
-  --fs-input: calc(15 * var(--u));
-  --fw-input: 400;
+  --fs-input: calc(14 * var(--u));
   --fs-message: max(13px, calc(14 * var(--u)));
   --fs-small: max(11px, calc(12 * var(--u)));
 
@@ -98,8 +99,7 @@
     --u: 1px;
     --fs-title: 32px;
     --fs-selector: 15px;
-    --fs-input: 16px;
-    --fw-input: 500;
+    --fs-input: 15px;
     --fs-message: 15px;
     /* Широкие экраны (16:9 и шире): колонка сохраняет пропорцию макета 1440×1024 —
        590 из 1155 px основной части (51,1%). Не уже 590 px, не шире 800 px,
@@ -194,20 +194,48 @@ ul {
    Brand
    ========================================================================== */
 .brand {
-  font-weight: 700;
-  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+}
+
+.brand__name {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: #262626;
   white-space: nowrap;
+}
+
+.brand__accent {
+  font-weight: 700;
+}
+
+.brand__mark {
+  flex: none;
+  width: 1.12em;
+  height: 1em;
 }
 
 .brand--topbar {
   flex: 1;
   font-size: var(--fs-brand);
-  text-align: center;
 }
 
 .brand--sidebar {
-  font-size: calc(36 * var(--u));
-  text-align: center;
+  position: relative;
+  width: var(--sidebar-inner-width);
+  max-width: calc(100% - 2 * var(--space-16));
+  font-size: calc(32 * var(--u));
+}
+
+.brand--sidebar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--space-20));
+  height: 1px;
+  background: var(--color-muted);
 }
 
 /* ==========================================================================
@@ -282,7 +310,7 @@ ul {
   justify-content: center;
   min-width: 0;
   padding: 0 var(--space-12);
-  border-radius: var(--radius-switcher-item);
+  border-radius: var(--radius-nested);
   font-size: var(--fs-switcher);
   font-weight: var(--fw-switcher);
   color: var(--color-surface);
@@ -344,6 +372,7 @@ ul {
 }
 
 .sidebar__actions .switcher {
+  display: none;
   width: 100%;
   --fs-switcher: calc(16 * var(--u));
   --fw-switcher: 500;
@@ -395,7 +424,7 @@ body.sidebar-open {
   min-height: var(--chat-item-height);
   padding: var(--space-10) var(--space-12);
   border-radius: var(--radius-control);
-  background: var(--color-page);
+  background: linear-gradient(135deg, #F8F9FB, #EDF0F4);
   font-size: calc(15 * var(--u));
   font-weight: 500;
   color: var(--color-text);
@@ -404,7 +433,7 @@ body.sidebar-open {
 }
 
 .chat-item:not(.is-active):hover {
-  background: #ECEEF2;
+  background: linear-gradient(135deg, #F2F4F7, #E5E9EF);
 }
 
 /* ==========================================================================
@@ -436,7 +465,7 @@ body.sidebar-open {
   justify-content: center;
   width: calc(28 * var(--u));
   height: calc(28 * var(--u));
-  border-radius: calc(10 * var(--u));
+  border-radius: var(--radius-nested);
   color: var(--color-muted);
   opacity: 0;
   transform: translateY(-50%);
@@ -504,7 +533,7 @@ body.sidebar-open {
   gap: calc(2 * var(--u));
   min-width: calc(170 * var(--u));
   padding: calc(6 * var(--u));
-  border-radius: calc(12 * var(--u));
+  border-radius: var(--radius-surface);
   background: var(--color-surface);
   box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(18, 58, 99, 0.16), 0 1px 3px rgba(18, 58, 99, 0.08);
 }
@@ -519,7 +548,7 @@ body.sidebar-open {
   gap: calc(10 * var(--u));
   width: 100%;
   padding: calc(9 * var(--u)) calc(10 * var(--u));
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-nested);
   font-size: calc(15 * var(--u));
   color: var(--color-text);
   text-align: left;
@@ -555,7 +584,7 @@ body.sidebar-open {
   margin: auto;
   padding: calc(24 * var(--u));
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-dialog);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: 0 calc(16 * var(--u)) calc(48 * var(--u)) rgba(18, 58, 99, 0.22);
@@ -588,7 +617,7 @@ body.sidebar-open {
 .btn-danger {
   height: calc(40 * var(--u));
   padding: 0 var(--space-16);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-control);
   font-size: calc(15 * var(--u));
   font-weight: 500;
   transition: background-color var(--transition-fast);
@@ -658,7 +687,7 @@ body.sidebar-open {
 }
 
 /* ==========================================================================
-   Selectors (заглушки выбора параметров)
+   Селекторы контекста вопроса
    ========================================================================== */
 .selectors {
   display: grid;
@@ -667,45 +696,60 @@ body.sidebar-open {
 }
 
 .selector {
-  display: flex;
-  gap: var(--space-12);
-  padding: var(--space-12);
-  border-radius: var(--radius-field);
+  --selector-height: var(--control-height);
+  position: relative;
+  min-width: 0;
+  height: var(--selector-height);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px var(--color-surface-border);
   background: var(--color-surface);
-  font-size: var(--fs-selector);
-  color: var(--color-text);
-  text-align: left;
 }
 
 .selector--tall {
-  align-items: flex-end;
-  height: var(--selector-tall-height);
-}
-
-.selector--tall .selector__text {
-  align-self: flex-start;
+  --selector-height: var(--selector-tall-height);
 }
 
 .selector--wide {
   grid-column: 1 / -1;
-  align-items: center;
-  height: var(--control-height);
 }
 
-.selector__text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+.selector__field {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-12) calc(38 * var(--u))
+    calc(var(--selector-height) - var(--space-12) - 1lh) var(--space-12);
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-selector);
+  color: var(--color-text);
+  text-align: left;
   text-overflow: ellipsis;
+  cursor: pointer;
 }
 
-.selector--wide .selector__text {
-  white-space: nowrap;
+.selector__field:has(option[value=""]:checked) {
+  color: #737373;
 }
 
-.selector__text.is-placeholder,
+.selector__field option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.selector__field option[value=""] {
+  color: #737373;
+}
+
 .selector__chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-12);
+  transform: translateY(-50%);
   color: var(--color-muted);
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -819,12 +863,17 @@ body.sidebar-open {
 .message--question {
   align-self: flex-end;
   padding: var(--space-12) var(--space-10);
-  border-radius: var(--radius-field) var(--radius-field) 0 var(--radius-field);
+  border-radius: var(--radius-surface) var(--radius-surface) 0 var(--radius-surface);
+  box-shadow: inset 0 0 0 1px var(--color-surface-border);
   background: var(--color-surface);
 }
 
 .message--answer {
   align-self: flex-start;
+  padding: var(--space-16);
+  border-radius: var(--radius-surface) var(--radius-surface) var(--radius-surface) 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-border);
+  background: var(--color-surface);
 }
 
 /* Подпись исхода словами (REQ-016): тип результата, база, пометка демо */
@@ -833,7 +882,7 @@ body.sidebar-open {
   margin-bottom: calc(6 * var(--u));
   font-size: var(--fs-small);
   font-weight: 500;
-  color: var(--color-muted);
+  color: #737373;
   white-space: normal;
 }
 
@@ -847,7 +896,7 @@ body.sidebar-open {
   margin-top: var(--space-10);
   padding: calc(6 * var(--u)) var(--space-12);
   border: 1px solid var(--color-primary);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-control);
   font-size: max(13px, calc(14 * var(--u)));
   font-weight: 500;
   color: var(--color-primary);
@@ -908,13 +957,14 @@ body.sidebar-open {
   height: var(--control-height);
   margin-top: var(--space-40);
   padding: 0 var(--space-16);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-surface);
+  box-shadow: inset 0 0 0 1px var(--color-surface-border);
   background: var(--color-surface);
   transition: box-shadow var(--transition-fast);
 }
 
 .composer:focus-within {
-  box-shadow: 0 0 0 2px rgba(44, 110, 166, 0.35);
+  box-shadow: inset 0 0 0 1px var(--color-surface-border), 0 0 0 2px rgba(44, 110, 166, 0.35);
 }
 
 .composer__field {
@@ -925,12 +975,12 @@ body.sidebar-open {
   outline: none;
   background: transparent;
   font-size: var(--fs-input);
-  font-weight: var(--fw-input);
+  font-weight: 400;
   color: var(--color-text);
 }
 
 .composer__field::placeholder {
-  color: var(--color-muted);
+  color: #737373;
   opacity: 1;
 }
 
@@ -938,7 +988,7 @@ body.sidebar-open {
   position: relative;
   display: flex;
   color: var(--color-primary);
-  border-radius: 4px;
+  border-radius: var(--radius-nested);
 }
 
 /* Увеличенная область нажатия без изменения визуального размера иконки */
@@ -1002,6 +1052,10 @@ body.sidebar-open {
   .switcher--topbar,
   .sidebar-overlay {
     display: none;
+  }
+
+  .sidebar__actions .switcher {
+    display: flex;
   }
 
   .sidebar,

@@ -13,6 +13,7 @@
   const chatsList = document.getElementById('chatsList');
   const conversation = document.getElementById('conversation');
   const composer = document.getElementById('composer');
+  const contextFields = Array.from(document.querySelectorAll('.selector__field'));
   const questionInput = document.getElementById('questionInput');
   const sendBtn = document.getElementById('sendBtn');
   const composerHint = document.getElementById('composerHint');
@@ -25,9 +26,11 @@
   let isOpen = false;
 
   function getFocusable(element) {
-    return element.querySelectorAll(
+    return Array.from(element.querySelectorAll(
       'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
+    )).filter(function(candidate) {
+      return candidate.getClientRects().length > 0;
+    });
   }
 
   // Focus trapping for accessibility
@@ -98,7 +101,7 @@
   });
 
   const MODES = { ask: 'Спросить', sell: 'Продавать' };
-  const GUIDE_TEXT = 'В режиме «Спросить» доступны учебные регламенты, в режиме «Продавать» — материалы для переговоров. Задайте самостоятельный вопрос. Источники под ответом можно раскрыть и сверить с текстом.';
+  const GUIDE_TEXT = 'В режиме «Спросить» доступны учебные регламенты, в режиме «Продавать» — материалы для переговоров. Перед первым вопросом можно выбрать тип объекта, этап сделки и тему. Выбранные значения добавятся к тексту вопроса. Задайте самостоятельный вопрос. Источники под ответом можно раскрыть и сверить с текстом.';
 
   async function queryBackend(question, mode) {
     const response = await fetch('/api/chat/query', {
@@ -124,10 +127,10 @@
         { role: 'assistant', outcome: 'guide', text: GUIDE_TEXT }
       ]
     },
-    { id: 'chat-1', title: 'Чат 1', pending: false, messages: [] },
-    { id: 'chat-2', title: 'Чат 2', pending: false, messages: [] },
-    { id: 'chat-3', title: 'Чат 3', pending: false, messages: [] },
-    { id: 'chat-4', title: 'Чат 4', pending: false, messages: [] }
+    { id: 'chat-1', title: 'Подбор квартиры', pending: false, messages: [] },
+    { id: 'chat-2', title: 'Условия ипотеки', pending: false, messages: [] },
+    { id: 'chat-3', title: 'Бронирование объекта', pending: false, messages: [] },
+    { id: 'chat-4', title: 'Документы к сделке', pending: false, messages: [] }
   ];
   let chatCounter = 4;
   let activeChatId = 'chat-1';
@@ -141,7 +144,12 @@
     return getChat(activeChatId);
   }
 
+  function clearQuestionContext() {
+    contextFields.forEach(function(field) { field.value = ''; });
+  }
+
   function selectChat(id) {
+    if (activeChatId !== id) clearQuestionContext();
     activeChatId = id;
     hideInputError();
     render();
@@ -244,8 +252,16 @@
     }
 
     hideInputError();
-    questionInput.value = '';
-    sendQuestion(chat, question, currentMode);
+    const context = contextFields.filter(function(field) {
+      return field.value !== '';
+    }).map(function(field) {
+      return field.getAttribute('aria-label') + ': ' + field.value;
+    });
+    const questionWithContext = context.length
+      ? question + '\n\nКонтекст: ' + context.join(' · ')
+      : question;
+    composer.reset();
+    sendQuestion(chat, questionWithContext, currentMode);
   });
 
   questionInput.addEventListener('input', hideInputError);
@@ -546,6 +562,7 @@
       // Ближайший обычный чат: следующий, иначе предыдущий; если обычных нет — новый пустой
       const next = chats.slice(index).find(isRegular) || chats.slice(0, index).reverse().find(isRegular);
       activeChatId = next ? next.id : addEmptyChat().id;
+      clearQuestionContext();
     } else if (!chats.some(isRegular)) {
       addEmptyChat();
     }

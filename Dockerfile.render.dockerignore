@@ -7,6 +7,7 @@ Web/*
 !Web/index.html
 !Web/styles.css
 !Web/script.js
+!Web/svodika.svg
 **/.env*
 **/__pycache__/
 **/.venv/
