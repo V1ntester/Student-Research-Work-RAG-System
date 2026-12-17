@@ -1,0 +1,12 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/ ./
+COPY data/corpus/ /data/corpus/
+COPY Web/index.html Web/styles.css Web/script.js /app/public/
+
+ENV INDEX_DIR=/tmp/rag-indexes
+CMD ["sh", "-c", "exec uvicorn render_app:app --host 0.0.0.0 --port \"${PORT:-10000}\""]
