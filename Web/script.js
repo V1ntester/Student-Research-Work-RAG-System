@@ -117,23 +117,18 @@
     return response.json();
   }
 
-  const chats = [
-    {
-      id: 'guide',
-      title: 'Как пользоваться чатом',
-      pending: false,
-      messages: [
-        { role: 'user', text: 'Как пользоваться чатом?' },
-        { role: 'assistant', outcome: 'guide', text: GUIDE_TEXT }
-      ]
-    },
-    { id: 'chat-1', title: 'Подбор квартиры', pending: false, messages: [] },
-    { id: 'chat-2', title: 'Условия ипотеки', pending: false, messages: [] },
-    { id: 'chat-3', title: 'Бронирование объекта', pending: false, messages: [] },
-    { id: 'chat-4', title: 'Документы к сделке', pending: false, messages: [] }
-  ];
-  let chatCounter = 4;
-  let activeChatId = 'chat-1';
+  const guide = {
+    id: 'guide',
+    pending: false,
+    messages: [
+      { role: 'user', text: 'Как пользоваться чатом?' },
+      { role: 'assistant', outcome: 'guide', text: GUIDE_TEXT }
+    ]
+  };
+  const draft = { id: 'draft', pending: false, messages: [] };
+  const chats = [];
+  let chatCounter = 0;
+  let activeChatId = draft.id;
   let currentMode = 'ask';
 
   function getChat(id) {
@@ -141,6 +136,8 @@
   }
 
   function activeChat() {
+    if (activeChatId === draft.id) return draft;
+    if (activeChatId === guide.id) return guide;
     return getChat(activeChatId);
   }
 
@@ -158,21 +155,11 @@
     }
   }
 
-  function createChat() {
-    const current = activeChat();
-    // Пустой обычный чат не дублируем
-    if (current.id !== 'guide' && current.messages.length === 0) {
-      selectChat(current.id);
-      return;
-    }
-    selectChat(addEmptyChat().id);
-  }
-
-  // Новый пустой чат сразу под чатом-инструкцией
-  function addEmptyChat() {
-    chatCounter += 1;
-    const chat = { id: 'chat-' + chatCounter, title: 'Чат ' + chatCounter, pending: false, messages: [] };
-    chats.splice(chats[0] && chats[0].id === 'guide' ? 1 : 0, 0, chat);
+  function startConversation(question) {
+    const title = Array.from(question).slice(0, CHAT_TITLE_MAX).join('');
+    const chat = { id: 'chat-' + (++chatCounter), title, pending: false, messages: [] };
+    chats.unshift(chat);
+    activeChatId = chat.id;
     return chat;
   }
 
@@ -261,7 +248,8 @@
       ? question + '\n\nКонтекст: ' + context.join(' · ')
       : question;
     composer.reset();
-    sendQuestion(chat, questionWithContext, currentMode);
+    const target = chat === draft || chat === guide ? startConversation(question) : chat;
+    sendQuestion(target, questionWithContext, currentMode);
   });
 
   questionInput.addEventListener('input', hideInputError);
@@ -338,7 +326,7 @@
 
     chatsList.replaceChildren.apply(chatsList, chats.map(function(chat) {
       const isActive = chat.id === activeChatId;
-      const item = el('li', 'chat-row' + (chat.id === 'guide' ? '' : ' chat-row--actions'));
+      const item = el('li', 'chat-row chat-row--actions');
       item.dataset.chatId = chat.id;
 
       if (chat.id === renamingChatId) {
@@ -353,26 +341,23 @@
       button.addEventListener('click', function() { selectChat(chat.id); });
       item.append(button);
 
-      // Чат-инструкцию не переименовываем и не удаляем: на неё ведёт подсказка под полем ввода
-      if (chat.id !== 'guide') {
-        const more = el('button', 'chat-row__more');
-        more.type = 'button';
-        more.setAttribute('aria-label', 'Действия с чатом «' + chat.title + '»');
-        more.setAttribute('aria-haspopup', 'menu');
-        more.setAttribute('aria-expanded', 'false');
-        more.setAttribute('aria-controls', 'chatMenu');
-        more.innerHTML = '<svg class="icon icon--16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
-          '<circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>';
-        more.addEventListener('click', function(e) {
-          e.stopPropagation();
-          if (menuChatId === chat.id) {
-            closeChatMenu();
-          } else {
-            openChatMenu(chat.id, more);
-          }
-        });
-        item.append(more);
-      }
+      const more = el('button', 'chat-row__more');
+      more.type = 'button';
+      more.setAttribute('aria-label', 'Действия с чатом «' + chat.title + '»');
+      more.setAttribute('aria-haspopup', 'menu');
+      more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-controls', 'chatMenu');
+      more.innerHTML = '<svg class="icon icon--16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
+        '<circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>';
+      more.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (menuChatId === chat.id) {
+          closeChatMenu();
+        } else {
+          openChatMenu(chat.id, more);
+        }
+      });
+      item.append(more);
       return item;
     }));
   }
@@ -557,14 +542,10 @@
     if (index === -1) return;
     chats.splice(index, 1);
 
-    const isRegular = function(chat) { return chat.id !== 'guide'; };
     if (activeChatId === id) {
-      // Ближайший обычный чат: следующий, иначе предыдущий; если обычных нет — новый пустой
-      const next = chats.slice(index).find(isRegular) || chats.slice(0, index).reverse().find(isRegular);
-      activeChatId = next ? next.id : addEmptyChat().id;
+      const next = chats[index] || chats[index - 1] || draft;
+      activeChatId = next.id;
       clearQuestionContext();
-    } else if (!chats.some(isRegular)) {
-      addEmptyChat();
     }
 
     hideInputError();
@@ -628,7 +609,7 @@
   // «Новый чат» (кнопка в сайдбаре и «+» в мобильной панели)
   document.querySelectorAll('[data-action="new-chat"]').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      createChat();
+      selectChat(draft.id);
       // На mobile не открываем экранную клавиатуру без явного действия
       if (DESKTOP_QUERY.matches) {
         questionInput.focus();

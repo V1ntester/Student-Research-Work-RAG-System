@@ -13,8 +13,9 @@ from storage.indexes import load_indexes
 
 def validate(cases, indexes):
     ids = [key for idx in indexes.values() for key in idx["docs"]]
-    if sorted(ids) != [f"D{i:02}" for i in range(1, 31)]:
-        raise ValueError("Expected D01 through D30 once across both modes")
+    required = {f"D{i:02}" for i in range(1, 31)}
+    if len(ids) != len(set(ids)) or not required.issubset(ids):
+        raise ValueError("Expected unique document IDs including D01 through D30")
     if len(cases) != 15 or len({c["id"] for c in cases}) != 15:
         raise ValueError("Expected 15 distinct cases")
     if sum(bool(c["relevant"]) for c in cases) != 10:
