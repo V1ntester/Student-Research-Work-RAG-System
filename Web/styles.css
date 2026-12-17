@@ -863,13 +863,17 @@ body.sidebar-open {
 .message--question {
   align-self: flex-end;
   padding: var(--space-12) var(--space-10);
-  border-radius: var(--radius-surface);
+  border-radius: var(--radius-surface) var(--radius-surface) 0 var(--radius-surface);
   box-shadow: inset 0 0 0 1px var(--color-surface-border);
   background: var(--color-surface);
 }
 
 .message--answer {
   align-self: flex-start;
+  padding: var(--space-16);
+  border-radius: var(--radius-surface) var(--radius-surface) var(--radius-surface) 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-border);
+  background: var(--color-surface);
 }
 
 /* Подпись исхода словами (REQ-016): тип результата, база, пометка демо */
@@ -878,7 +882,7 @@ body.sidebar-open {
   margin-bottom: calc(6 * var(--u));
   font-size: var(--fs-small);
   font-weight: 500;
-  color: var(--color-muted);
+  color: #737373;
   white-space: normal;
 }
 
